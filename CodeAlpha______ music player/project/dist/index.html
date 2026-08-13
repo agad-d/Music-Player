@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0f" />
+    <title>Resonance — Advanced Music Player</title>
+    <meta property="og:image" content="https://bolt.new/static/og_default.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://bolt.new/static/og_default.png">
+  <script type="module" crossorigin src="/assets/index-BnPSnb34.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Cjd7_OFM.css">
+</head>
+  <body>
+    <div id="app">
+      <!-- Top bar -->
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Resonance</span>
+        </div>
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search" type="search" placeholder="Search songs, artists, albums…" aria-label="Search songs, artists or albums" autocomplete="off" />
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-mini" class="icon-btn" title="Mini player (M)" aria-label="Toggle mini player">🗗</button>
+          <button id="btn-fullscreen" class="icon-btn" title="Fullscreen (F)" aria-label="Toggle fullscreen">⛶</button>
+          <button id="btn-theme" class="icon-btn" title="Theme (T)" aria-label="Toggle theme">🌙</button>
+        </div>
+      </header>
+
+      <main class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+          <nav class="side-nav">
+            <button class="nav-item active" data-view="library">📚 <span>Library</span></button>
+            <button class="nav-item" data-view="favorites">❤️ <span>Favorites</span></button>
+            <button class="nav-item" data-view="history">🕘 <span>Recently Played</span></button>
+            <button class="nav-item" data-view="stats">📈 <span>Statistics</span></button>
+            <button class="nav-item" data-view="recommend">🧠 <span>For You</span></button>
+          </nav>
+          <div class="playlists-section">
+            <div class="section-head">
+              <h3>Playlists</h3>
+              <button id="btn-new-playlist" class="icon-btn sm" title="New playlist" aria-label="Create new playlist">＋</button>
+            </div>
+            <ul id="playlist-list" class="playlist-list"></ul>
+          </div>
+          <div class="sleep-timer">
+            <label for="sleep-select">⏰ Sleep timer</label>
+            <select id="sleep-select" aria-label="Sleep timer duration">
+              <option value="0">Off</option>
+              <option value="5">5 min</option>
+              <option value="15">15 min</option>
+              <option value="30">30 min</option>
+              <option value="60">60 min</option>
+            </select>
+            <div id="sleep-remaining" class="sleep-remaining" hidden></div>
+          </div>
+        </aside>
+
+        <!-- Main content -->
+        <section class="content" id="content">
+          <div class="content-head">
+            <h2 id="view-title">Library</h2>
+            <div class="content-actions">
+              <button id="btn-play-all" class="pill">▶ Play All</button>
+              <button id="btn-shuffle-all" class="pill ghost">🔀 Shuffle All</button>
+            </div>
+          </div>
+          <div id="view-body" class="view-body"></div>
+        </section>
+
+        <!-- Now Playing panel -->
+        <section class="nowplaying" id="nowplaying" aria-label="Now playing">
+          <div class="np-art-wrap">
+            <img id="np-art" class="np-art" alt="" />
+            <div class="np-art-glow" id="np-glow"></div>
+          </div>
+          <div class="np-info">
+            <div class="np-title" id="np-title">Nothing playing</div>
+            <div class="np-artist" id="np-artist">—</div>
+            <div class="np-album" id="np-album"></div>
+          </div>
+          <div class="np-controls">
+            <button id="btn-fav" class="icon-btn" title="Favorite (L)" aria-label="Toggle favorite">🤍</button>
+            <button id="btn-shuffle" class="icon-btn" title="Shuffle (S)" aria-label="Toggle shuffle">🔀</button>
+            <button id="btn-prev" class="icon-btn" title="Previous (←)" aria-label="Previous">⏮</button>
+            <button id="btn-play" class="play-btn" title="Play/Pause (Space)" aria-label="Play or pause">▶</button>
+            <button id="btn-next" class="icon-btn" title="Next (→)" aria-label="Next">⏭</button>
+            <button id="btn-repeat" class="icon-btn" title="Repeat (R)" aria-label="Toggle repeat">🔁</button>
+            <button id="btn-queue" class="icon-btn" title="Queue (Q)" aria-label="Toggle queue">☰</button>
+          </div>
+          <div class="np-progress">
+            <span id="time-current" class="time">0:00</span>
+            <div class="progress-bar" id="progress-bar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="progress-fill" id="progress-fill"></div>
+              <div class="progress-handle" id="progress-handle"></div>
+              <canvas id="waveform" class="waveform"></canvas>
+            </div>
+            <span id="time-total" class="time">0:00</span>
+          </div>
+          <div class="np-volume">
+            <button id="btn-mute" class="icon-btn" title="Mute (V)" aria-label="Mute">🔊</button>
+            <input id="volume" type="range" min="0" max="100" value="80" aria-label="Volume" />
+          </div>
+          <div class="np-visualizer">
+            <canvas id="visualizer" aria-hidden="true"></canvas>
+          </div>
+          <div class="np-eq-toggle">
+            <button id="btn-eq" class="pill ghost" title="Equalizer (E)" aria-label="Toggle equalizer">🎚️ Equalizer</button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Queue drawer -->
+      <aside class="queue-drawer" id="queue-drawer" aria-label="Play queue" hidden>
+        <div class="queue-head">
+          <h3>Queue</h3>
+          <button id="btn-clear-queue" class="pill ghost sm">Clear</button>
+          <button id="btn-close-queue" class="icon-btn" aria-label="Close queue">✕</button>
+        </div>
+        <ul id="queue-list" class="queue-list"></ul>
+      </aside>
+
+      <!-- EQ panel -->
+      <aside class="eq-panel" id="eq-panel" aria-label="Equalizer" hidden>
+        <div class="eq-head">
+          <h3>Equalizer</h3>
+          <button id="btn-close-eq" class="icon-btn" aria-label="Close equalizer">✕</button>
+        </div>
+        <div class="eq-presets">
+          <select id="eq-preset" aria-label="EQ preset">
+            <option value="flat">Flat</option>
+            <option value="bass-boost">Bass Boost</option>
+            <option value="vocal">Vocal</option>
+            <option value="electronic">Electronic</option>
+            <option value="rock">Rock</option>
+            <option value="classical">Classical</option>
+            <option value="night">Night Mode</option>
+          </select>
+          <label class="eq-norm"><input type="checkbox" id="eq-normalize" /> Audio normalization</label>
+        </div>
+        <div class="eq-bands" id="eq-bands"></div>
+      </aside>
+
+      <!-- Mini player -->
+      <div class="mini-player" id="mini-player" hidden>
+        <img id="mini-art" alt="" />
+        <div class="mini-info">
+          <div id="mini-title" class="mini-title">—</div>
+          <div id="mini-artist" class="mini-artist">—</div>
+        </div>
+        <button id="mini-prev" class="icon-btn" aria-label="Previous">⏮</button>
+        <button id="mini-play" class="play-btn sm" aria-label="Play or pause">▶</button>
+        <button id="mini-next" class="icon-btn" aria-label="Next">⏭</button>
+        <button id="mini-expand" class="icon-btn" aria-label="Expand">🗗</button>
+      </div>
+
+      <!-- Toast -->
+      <div id="toast" class="toast" hidden></div>
+    </div>
+
+  </body>
+</html>
